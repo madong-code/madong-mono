@@ -402,6 +402,8 @@ export interface TableConfig {
   tableActions?: ActionItem[];
   /** 表格行下拉操作 */
   dropDownActions?: ActionItem[];
+  /** 行操作平铺按钮上限，默认 1，超出部分自动并入「更多」下拉 */
+  maxVisibleActions?: number;
   /** 工具栏操作按钮 */
   toolbarActions?: ActionItem[];
   /** 工具栏下拉操作按钮 */
