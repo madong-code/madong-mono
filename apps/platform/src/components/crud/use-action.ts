@@ -21,6 +21,9 @@ import { computed } from 'vue';
 
 import { $t } from '#/locales';
 
+/** 行操作默认平铺数量，超出部分自动并入「更多」 */
+const DEFAULT_MAX_VISIBLE_ACTIONS = 1;
+
 // useAction 所需的最小 API 接口
 interface UseActionApi {
   executeBatchRemove: () => void;
@@ -47,6 +50,8 @@ export function useAction(
       hasView: crudSchema.hasView ?? false,
       hasRemove: crudSchema.hasRemove ?? true,
       tree: crudSchema.tree,
+      // 行操作平铺上限，默认最多显示 1 个，其余自动并入「更多」
+      maxVisibleActions: crudSchema.maxVisibleActions ?? DEFAULT_MAX_VISIBLE_ACTIONS,
     };
   });
 
@@ -319,11 +324,31 @@ export function useAction(
     return actions;
   });
 
+  // 行操作平铺上限：超出部分自动并入「更多」下拉（行级 auth/ifShow 过滤在渲染层仍然生效）
+  const visibleTableActions = computed(() => {
+    const max = tableConfig.value.maxVisibleActions;
+    const list = tableActions.value;
+    if (!max || list.length <= max) return list;
+    return [...list]
+      .sort((a, b) => (a.sort ?? 1000) - (b.sort ?? 1000))
+      .slice(0, max);
+  });
+
+  const mergedDropDownActions = computed(() => {
+    const max = tableConfig.value.maxVisibleActions;
+    const list = tableActions.value;
+    if (!max || list.length <= max) return dropDownActions.value;
+    const extra = [...list]
+      .sort((a, b) => (a.sort ?? 1000) - (b.sort ?? 1000))
+      .slice(max);
+    return [...dropDownActions.value, ...extra];
+  });
+
   return {
     toolbarActions,
     toolbarToolActions,
     dropDownToolbarActions,
-    tableActions,
-    dropDownActions,
+    tableActions: visibleTableActions,
+    dropDownActions: mergedDropDownActions,
   };
 }

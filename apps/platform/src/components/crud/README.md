@@ -139,6 +139,9 @@ interface CrudSchema {
   /** 表格行下拉操作 */
   dropDownActions?: ActionItem[];
 
+  /** 行操作平铺按钮上限，默认 1，超出部分自动并入「更多」下拉 */
+  maxVisibleActions?: number;
+
   // ... 其他表格配置项（继承自 TableConfig）
 }
 ```
