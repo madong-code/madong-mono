@@ -13,10 +13,11 @@
 import { ref } from 'vue';
 
 import { ElIcon, ElTabPane, ElTabs } from 'element-plus';
-import { ChartColumn, FileText, Settings } from 'lucide-vue-next';
+import { ChartColumn, FileText, KeyRound, Settings } from 'lucide-vue-next';
 
 import FooterForm from './components/footer-form.vue';
 import SiteForm from './components/site-form.vue';
+import ThirdPartyForm from './components/third-party-form.vue';
 import TongjiForm from './components/tongji-form.vue';
 import { Page } from '#/components/page';
 import { $t } from '#/locales';
@@ -43,6 +44,12 @@ const settingList = [
     icon: ChartColumn,
     key: 'tongji',
     name: $t('web.site.tabs.tongji'),
+  },
+  {
+    component: ThirdPartyForm,
+    icon: KeyRound,
+    key: 'third-party',
+    name: $t('web.site.tabs.third_party'),
   },
 ];
 </script>
