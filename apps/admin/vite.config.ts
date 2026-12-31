@@ -1,11 +1,34 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
+
 import { defineConfig } from '@vben/vite-config';
 
 import ElementPlus from 'unplugin-element-plus/vite';
+
+const ELEMENT_PLUS_COMPONENTS_DIR = fileURLToPath(
+  new URL('node_modules/element-plus/es/components', import.meta.url),
+);
+// 预构建全部 Element Plus 组件样式：避免点击新菜单发现新依赖时 Vite 触发整页 reload
+const ELEMENT_PLUS_STYLE_DEPS = existsSync(ELEMENT_PLUS_COMPONENTS_DIR)
+  ? readdirSync(ELEMENT_PLUS_COMPONENTS_DIR, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          existsSync(
+            join(ELEMENT_PLUS_COMPONENTS_DIR, entry.name, 'style/css.mjs'),
+          ),
+      )
+      .map((entry) => `element-plus/es/components/${entry.name}/style/css`)
+  : [];
 
 export default defineConfig(async () => {
   return {
     application: {},
     vite: {
+      optimizeDeps: {
+        include: ELEMENT_PLUS_STYLE_DEPS,
+      },
       plugins: [
         ElementPlus({
           format: 'esm',
